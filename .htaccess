@@ -1,0 +1,21 @@
+# 株式会社ループ 新HP（kabuloop.sakura.ne.jp）
+# 2026-12 Nortiq Labs
+
+RewriteEngine On
+
+# httpでのアクセスをhttpsへ転送
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+# 旧HPのページを新HPの該当ページへ転送
+RewriteRule ^(company|concept|access)\.html$ /#company [R=301,L,NE]
+RewriteRule ^(results|results1)\.html$ /#works [R=301,L,NE]
+RewriteRule ^facilities\.html$ /#business [R=301,L,NE]
+RewriteRule ^(recruit|recruit1)\.html$ /#recruit [R=301,L,NE]
+RewriteRule ^news\.html$ /#news [R=301,L,NE]
+RewriteRule ^(privacy|privacy1)\.html$ /#privacy [R=301,L,NE]
+RewriteRule ^contact\.html$ / [R=301,L]
+RewriteRule ^posts/.*$ /#news [R=301,L,NE]
+
+# 存在しないページは404ページを表示
+ErrorDocument 404 /404.html
