@@ -42,6 +42,10 @@ npm run preview  # http://127.0.0.1:8778/
 - React を自サイトから配信（外部CDNに頼らない）
 - ページごとのHTMLを出力（`/`、`/company/`、`/business/`、`/works/`、`/news/`、`/recruit/`、`/privacy/`）。
   title・description・canonical・OGP・構造化データをページ別に入れる
+- 各ページの本文をあらかじめHTMLとして書き出す（プリレンダリング）。
+  JavaScript を実行しない検索エンジンやAIのクローラーにも本文が読める。
+  書き出した本文は、ブラウザが画面幅に合わせて描き直すまで隠してある（`#root[data-prerender]`）。
+  `<h1>` が1個でない・本文が空、といった場合はビルドがエラーで止まる
 - `sitemap.xml`・`robots.txt` を生成
 
 ## ページを増やす・タイトルを変えるとき

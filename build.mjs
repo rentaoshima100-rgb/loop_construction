@@ -12,14 +12,24 @@
  *   2. React を自サイトから配信する（外部CDNに頼らない）
  *   3. ページごとに実URLのHTMLを出力する（/company/ など）。
  *      title・description・canonical・OGP・構造化データをページ別に入れる
- *   4. sitemap.xml / robots.txt を site.config.json から生成する
+ *   4. 各ページの本文を、あらかじめHTMLとして書き出す（プリレンダリング）。
+ *      JavaScript を実行しない検索エンジンやAIのクローラーにも本文が読めるようにする
+ *   5. sitemap.xml / robots.txt を site.config.json から生成する
  *
  * ページのタイトルや説明文、公開URLは site.config.json で管理する。
  */
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
+import { createRequire } from 'node:module';
+import vm from 'node:vm';
 import { transform } from 'esbuild';
+
+// React は本番用の動作で読み込む（プリレンダリングで開発用の警告を出さない）
+process.env.NODE_ENV = 'production';
+const require = createRequire(import.meta.url);
+const React = require('react');
+const { renderToStaticMarkup } = require('react-dom/server');
 
 const ROOT = new URL('.', import.meta.url).pathname;
 const DIST = join(ROOT, 'dist');
@@ -70,6 +80,49 @@ const urlOf = (key) => origin + pages[key].path;
 const clientPages = Object.fromEntries(Object.entries(pages).map(([k, p]) => [k, {
   title: p.title, description: p.description, url: urlOf(k),
 }]));
+
+// ── 4a. 本文のプリレンダリング ───────────────────────────────────────
+// アプリを Node 上で1ページずつ描画し、できあがったHTMLを取り出す。
+// ブラウザ専用の機能（スクロール監視など）は表示後にしか動かないので、ここでは空の代用品で足りる。
+const ssrCode = (await transform(jsx, {
+  loader: 'jsx', jsx: 'transform', jsxFactory: 'React.createElement', jsxFragment: 'React.Fragment',
+  format: 'iife', target: ['node18'], legalComments: 'none', charset: 'utf8',
+})).code;
+const ssrScript = new vm.Script(ssrCode, { filename: 'app.prerender.js' });
+
+function prerender(key) {
+  const noop = () => {};
+  const location = { pathname: pages[key].path, hash: '', search: '', href: urlOf(key), origin };
+  const sandbox = {
+    React, ReactDOM: { createRoot: () => ({ render: noop }) }, console,
+    // PC幅（メニューがすべてリンクとして並ぶレイアウト）で書き出す
+    innerWidth: 1440, innerHeight: 900,
+    __LOOP_PATH_ROUTING__: true, __LOOP_PAGES__: clientPages,
+    location, history: { pushState: noop, replaceState: noop }, navigator: { userAgent: 'prerender' },
+    addEventListener: noop, removeEventListener: noop, scrollTo: noop,
+    matchMedia: () => ({ matches: false, addEventListener: noop, removeEventListener: noop }),
+    document: {
+      getElementById: () => null, querySelector: () => null, querySelectorAll: () => [],
+      addEventListener: noop, removeEventListener: noop, body: { style: {} }, documentElement: { style: {} },
+    },
+  };
+  sandbox.window = sandbox;
+  vm.createContext(sandbox);
+  ssrScript.runInContext(sandbox);
+  must(typeof sandbox.App === 'function', 'プリレンダリング: App が見つかりません（index.html の window.App = App を確認）');
+  const body = renderToStaticMarkup(React.createElement(sandbox.App))
+    .replace(/ data-nq-id="[^"]*"/g, '') // 修正依頼ツール用の目印は、書き出すHTMLには不要
+    // 地図の埋め込みは書き出さない（文章を含まないうえ、描き直しの前後で二重に読み込んでしまう）
+    .replace(/<iframe[\s\S]*?<\/iframe>/g, '');
+
+  // 書き出した本文の最低限の検査（空のまま公開してしまうのを防ぐ）
+  const h1 = (body.match(/<h1[\s>]/g) || []).length;
+  const text = body.replace(/<[^>]+>/g, '');
+  must(h1 === 1, `プリレンダリング: ${key} の <h1> が ${h1} 個です（1個にしてください）`);
+  must(text.length > 300, `プリレンダリング: ${key} の本文がほとんどありません（${text.length}字）`);
+  if (key !== 'home') must(text.includes(pages[key].label), `プリレンダリング: ${key} の本文にページ名「${pages[key].label}」がありません`);
+  return { body, chars: text.length };
+}
 
 // 元の <head> から、ページ別に差し替える部分を置き換える
 function setTag(html, re, replacement, what) {
@@ -122,18 +175,26 @@ function buildPage(key) {
     ].join('\n') : '',
   ].filter(Boolean).join('\n');
 
-  html = html.replace(styleRe, () => `${extraHead}\n<style>${css}</style>`);
+  // JavaScript が動かない環境では、書き出した本文をそのまま見せる（動きの初期状態＝透明・ずらしも解除）
+  const noscriptCss = [
+    '#root[data-prerender]{visibility:visible}',
+    '.reveal{opacity:1!important;transform:none!important}',
+    '.reveal-image::after{display:none!important}',
+    '.reveal-image img{transform:none!important}',
+    '.mask-reveal-inner{transform:none!important;opacity:1!important}',
+    '.passing-txt{opacity:1!important}',
+  ].join('');
 
-  // JavaScript が動かない環境・クローラー向けの最低限の案内（ページ一覧と連絡先）
+  html = html.replace(styleRe, () => `${extraHead}\n<style>${css}</style>\n<noscript><style>${noscriptCss}</style></noscript>`);
+
+  // JavaScript が動かない環境向けの案内（本文はそのまま表示されるので、ページの最後に添える）
   const noscript = [
     '<noscript>',
-    `<div style="max-width:720px;margin:0 auto;padding:40px 20px;line-height:1.9">`,
-    `<p><strong>${esc(cfg.siteName)}</strong></p>`,
-    `<p>${esc(p.description)}</p>`,
+    `<div style="max-width:720px;margin:0 auto;padding:16px 20px;line-height:1.9;font-size:14px">`,
+    '<p>JavaScript が無効のため、メニューやお問い合わせフォームなど一部の機能が使えません。ページの移動は次のリンクをご利用ください。</p>',
     '<ul>',
     ...Object.entries(pages).map(([k, q]) => `<li><a href="${q.path}">${esc(k === 'home' ? `${cfg.siteName} トップ` : q.label)}</a></li>`),
     '</ul>',
-    '<p>このサイトをご覧いただくには、JavaScript を有効にしてください。</p>',
     '</div>',
     '</noscript>',
   ].join('\n');
@@ -145,13 +206,14 @@ function buildPage(key) {
     ...vendor.map(([, to]) => `<script src="/${to}" defer></script>`),
     `<script src="/${appFile}" defer></script>`,
   ].join('\n'));
-  html = html.replace('<div id="root"></div>', () => `<div id="root"></div>\n${noscript}`);
-  must(html.includes(noscript), '<div id="root"></div> が見つかりません');
+  const pre = prerender(key);
+  must(html.includes('<div id="root"></div>'), '<div id="root"></div> が見つかりません');
+  html = html.replace('<div id="root"></div>', () => `<div id="root" data-prerender>${pre.body}</div>\n${noscript}`);
 
   const dir = key === 'home' ? DIST : join(DIST, p.path.replace(/^\/|\/$/g, ''));
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'index.html'), html);
-  return html.length;
+  return [html.length, pre.chars];
 }
 
 const sizes = Object.keys(pages).map((k) => [k, buildPage(k)]);
@@ -176,5 +238,5 @@ writeFileSync(join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${o
 
 const kb = (n) => (n / 1024).toFixed(1) + 'KB';
 console.log(`build: ${appFile} ${kb(app.code.length)} / css ${kb(css.length)}`);
-console.log('build: pages ' + sizes.map(([k, n]) => `${k} ${kb(n)}`).join(', '));
+console.log('build: pages ' + sizes.map(([k, [n, chars]]) => `${k} ${kb(n)}（本文${chars}字）`).join(', '));
 console.log('build: dist/ に出力しました');

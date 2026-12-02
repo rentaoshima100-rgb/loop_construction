@@ -6,7 +6,7 @@
 <!-- 電話番号は tel: リンクを明示して付ける（iOS の自動リンクで FAX 番号まで青字になるのを防ぐ） -->
 <meta name="format-detection" content="telephone=no" />
 <meta name="description" content="株式会社ループ｜大阪・神奈川。新築工事・大規模修繕・公共工事・派遣事業・道路維持・保全事業まで。「創る技術」で未来を築き、「守る技術」で日常を支える総合建設会社です。2006年設立、建設業許可18業種。" />
-<title>株式会社ループ｜新築・大規模修繕・公共工事の総合建設会社</title>
+<title>株式会社ループ｜大阪の総合建設会社（新築・大規模修繕・公共工事）</title>
 <link rel="canonical" href="https://kabuloop.sakura.ne.jp/" />
 <link rel="icon" href="assets/favicon.ico" sizes="48x48" />
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="株式会社ループ" />
-<meta property="og:title" content="株式会社ループ｜新築・大規模修繕・公共工事の総合建設会社" />
+<meta property="og:title" content="株式会社ループ｜大阪の総合建設会社（新築・大規模修繕・公共工事）" />
 <meta property="og:description" content="大阪・神奈川。新築工事・大規模修繕・公共工事・派遣事業・道路維持・保全事業まで。2006年設立、建設業許可18業種の総合建設会社です。" />
 <meta property="og:url" content="https://kabuloop.sakura.ne.jp/" />
 <meta property="og:image" content="https://kabuloop.sakura.ne.jp/assets/ogp.png" />
@@ -23,7 +23,7 @@
 <meta property="og:image:alt" content="株式会社ループ — 新築・大規模修繕・公共工事の総合建設会社" />
 <meta property="og:locale" content="ja_JP" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="株式会社ループ｜新築・大規模修繕・公共工事の総合建設会社" />
+<meta name="twitter:title" content="株式会社ループ｜大阪の総合建設会社（新築・大規模修繕・公共工事）" />
 <meta name="twitter:description" content="大阪・神奈川。新築工事・大規模修繕・公共工事・派遣事業・道路維持・保全事業まで。2006年設立、建設業許可18業種の総合建設会社です。" />
 <meta name="twitter:image" content="https://kabuloop.sakura.ne.jp/assets/ogp.png" />
 <script type="application/ld+json">
@@ -180,6 +180,11 @@ a {
 button { font: inherit; color: inherit; }
 
 /* ─── Reveal animations ──────────────────────────── */
+/* ビルド時に書き出した本文は、JavaScript が画面幅に合わせて描き直すまで見せない
+   （PC向けの並びで書き出してあるため、スマホで一瞬だけ崩れて見えるのを防ぐ）。
+   JavaScript が動かない環境では <noscript> 側の指定でそのまま表示する。 */
+#root[data-prerender] { visibility: hidden; }
+
 .reveal {
   opacity: 0;
   transform: translateY(28px);
@@ -3591,17 +3596,24 @@ function PageHeader({ en, jp, title, italic, bg, bgAlt = '', sub }) {
             <span data-nq-id="mq9gu9uv" style={{ color: 'var(--ink-soft)' }}>{jp}</span>
           </nav>
           <Reveal>
-            <div data-nq-id="wsgl76nt" className="eyebrow" style={{ marginBottom: isMobile ? 14 : 18 }}>
-              {/* 狭い幅で折り返すときも、日本語のページ名の途中では切らない */}
-              <span>{en.toUpperCase()} — <span style={{ whiteSpace: 'nowrap' }}>{jp}</span></span>
-            </div>
-            <h1 data-nq-id="qu1s7lss" style={{
-              fontFamily: 'var(--font-serif)', fontWeight: 600,
-              fontSize: isMobile ? 'clamp(24px, 6.8vw, 34px)' : 'clamp(30px, 3.1vw, 46px)',
-              margin: 0, color: 'var(--ink)', lineHeight: 1.45, letterSpacing: '-0.01em',
-            }}>
-              <MaskReveal><Ph clause>{title}</Ph></MaskReveal>
-              {italic && <><br /><MaskReveal delay={160}><span data-nq-id="nikj9a9j" style={{ color: 'var(--brand)' }}><Ph clause>{italic}</Ph></span></MaskReveal></>}
+            {/* 検索エンジンにページの主題（「施工事例」など）が伝わるよう、ページ名も <h1> の中に入れる。
+                見た目はこれまでと同じ（小さいラベル＋大きい見出しコピー） */}
+            <h1 data-nq-id="qu1s7lss" style={{ margin: 0, font: 'inherit', letterSpacing: 'inherit', color: 'inherit' }}>
+              <span data-nq-id="wsgl76nt" className="eyebrow" style={{
+                marginBottom: isMobile ? 14 : 18, overflowWrap: 'normal', textWrap: 'wrap',
+              }}>
+                {/* 狭い幅で折り返すときも、日本語のページ名の途中では切らない */}
+                <span>{en.toUpperCase()} — <span style={{ whiteSpace: 'nowrap' }}>{jp}</span></span>
+              </span>
+              <span style={{
+                display: 'block',
+                fontFamily: 'var(--font-serif)', fontWeight: 600,
+                fontSize: isMobile ? 'clamp(24px, 6.8vw, 34px)' : 'clamp(30px, 3.1vw, 46px)',
+                margin: 0, color: 'var(--ink)', lineHeight: 1.45, letterSpacing: '-0.01em',
+              }}>
+                <MaskReveal><Ph clause>{title}</Ph></MaskReveal>
+                {italic && <><br /><MaskReveal delay={160}><span data-nq-id="nikj9a9j" style={{ color: 'var(--brand)' }}><Ph clause>{italic}</Ph></span></MaskReveal></>}
+              </span>
             </h1>
           </Reveal>
           {sub && (
@@ -4678,6 +4690,12 @@ function Shell() {
     set('meta[name="twitter:title"]', 'content', p.title);
     set('meta[name="twitter:description"]', 'content', p.description);
   }, [route]);
+  // 公開用HTMLには、検索エンジン向けに本文があらかじめ書き出してある（build.mjs）。
+  // 画面幅に合わせた本来の表示に置き換わるまでは隠してあるので、描画できたらその指定を外す。
+  React.useLayoutEffect(() => {
+    const el = document.getElementById('root');
+    if (el) el.removeAttribute('data-prerender');
+  }, []);
   let page = null;
   switch (route) {
     case 'home':     page = <HomePage />;     break;
