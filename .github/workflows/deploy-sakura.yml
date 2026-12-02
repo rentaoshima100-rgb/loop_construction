@@ -1,0 +1,56 @@
+name: Deploy to Sakura (kabuloop.sakura.ne.jp)
+
+# main に push すると、公開用ファイルをビルドして、さくらのレンタルサーバ（www フォルダ）へ自動で反映する。
+# 必要な Secrets（GitHub の Settings → Secrets and variables → Actions）:
+#   FTP_SERVER   : kabuloop.sakura.ne.jp
+#   FTP_USERNAME : kabuloop
+#   FTP_PASSWORD : さくらのサーバパスワード（会員メニューのパスワードとは別）
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-sakura
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      # 依頼がどのビルドに対して出されたかを記録するため（Nortiq Revise 9.3）
+      - name: Embed commit SHA (nq-sha)
+        run: node nq-sha.mjs
+
+      - name: Build (dist/)
+        run: npm run build
+
+      - name: Check secrets
+        if: env.FTP_PASSWORD == ''
+        run: echo "::warning::FTP_PASSWORD が未登録のため、さくらへの反映をスキップしました（ビルドのみ実行）。"
+
+      - name: Upload to Sakura via FTPS
+        if: env.FTP_PASSWORD != ''
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: dist/
+          server-dir: www/

@@ -1,0 +1,63 @@
+# 株式会社ループ コーポレートサイト（kabuloop.sakura.ne.jp）
+# Nortiq Labs
+
+RewriteEngine On
+
+# ── 旧HPの保管フォルダ（さくらのファイルマネージャーは www の外に置けないため）は、外から見えないようにする ──
+RewriteRule ^_old_site_2017(/|$) - [F,L]
+
+# ── http でのアクセスを https へ転送 ─────────────────────────
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+# ── 旧HPのページを、新HPの該当ページへ転送 ───────────────────
+RewriteRule ^(company|concept|concept1|access)\.html$ /company/ [R=301,L]
+RewriteRule ^facilities\.html$ /business/ [R=301,L]
+RewriteRule ^(results|results1)\.html$ /works/ [R=301,L]
+RewriteRule ^news\.html$ /news/ [R=301,L]
+RewriteRule ^(recruit|recruit1)\.html$ /recruit/ [R=301,L]
+RewriteRule ^(privacy|privacy1)\.html$ /privacy/ [R=301,L]
+RewriteRule ^contact\.html$ / [R=301,L]
+RewriteRule ^posts/ /news/ [R=301,L]
+
+# ── /index.html 付きのURLは、付かないURLにそろえる ──────────
+RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.html[\s?]
+RewriteRule ^(.*/)?index\.html$ /$1 [R=301,L]
+
+# ── 存在しないページ ────────────────────────────────────────
+ErrorDocument 404 /404.html
+
+# ── 文字コード ──────────────────────────────────────────────
+AddDefaultCharset UTF-8
+<IfModule mod_mime.c>
+  AddType image/webp .webp
+  AddType application/xml .xml
+</IfModule>
+
+# ── 転送量の圧縮 ────────────────────────────────────────────
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml
+  AddOutputFilterByType DEFLATE application/javascript application/json application/xml image/svg+xml
+</IfModule>
+
+# ── ブラウザキャッシュ ──────────────────────────────────────
+# 画像・JS は長く保存（JS はファイル名が内容ごとに変わる）。HTML は毎回確認する。
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 1 hour"
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType text/javascript "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 month"
+  ExpiresByType image/jpeg "access plus 1 month"
+  ExpiresByType image/png "access plus 1 month"
+  ExpiresByType image/x-icon "access plus 1 month"
+  ExpiresByType image/vnd.microsoft.icon "access plus 1 month"
+</IfModule>
+
+# ── セキュリティ関連のヘッダー ──────────────────────────────
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+</IfModule>
