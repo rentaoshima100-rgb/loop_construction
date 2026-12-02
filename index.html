@@ -992,6 +992,24 @@ function RouterProvider({ children }) {
 
 const useRouter = () => useContext(RouterContext);
 
+// ─── 写真の出し分け ──────────────────────────────────────────────────────
+//     大きい写真には 640px・960px の小さい版がある（scripts/make-image-variants.py で作成）。
+//     公開用ビルドがその対応表を window.__LOOP_IMG__ に入れるので、ここで srcset を付けて、
+//     画面幅に合う大きさの写真だけを読ませる。対応表が無いとき（開発中）は元の写真をそのまま使う。
+//     sizes は「その写真が画面幅の何割で表示されるか」の目安。スマホは実寸より小さめ（66vw）に伝えて、
+//     高精細な画面でも 960px 版で止める（それ以上は見た目がほぼ変わらず、通信量だけ増えるため）。
+const IMG_SIZES = {
+  hero: '(max-width: 1040px) 66vw, 45vw',    // 下層ページ上部の写真（build.mjs の先読みと同じ値にする）
+  half: '(max-width: 1040px) 66vw, 50vw',    // 事業案内の各事業の写真
+  third: '(max-width: 1040px) 66vw, 30vw',   // トップの事業カード（上段3枚）
+  wide: '(max-width: 1040px) 66vw, 46vw',    // トップの事業カード（下段2枚）
+  tall: '(max-width: 1040px) 100vw, 60vw',   // 縦長の枠に横長の写真を収める場所（枠より大きく表示される）
+};
+function imgSet(src, sizes) {
+  const set = typeof window !== 'undefined' && window.__LOOP_IMG__ && window.__LOOP_IMG__[src];
+  return set ? { src, srcSet: set, sizes } : { src };
+}
+
 // ─── Viewport / breakpoint hook ──────────────────────────────────────────
 function useMobile(breakpoint = 1040) {
   const [isMobile, setIsMobile] = useState(() =>
@@ -1384,7 +1402,7 @@ function BeforeAfter({ before, after, label = 'Before · After', height = 540 })
 }
 
 // ─── Parallax-light image with subtle scroll movement ───────────────────
-function ParallaxImage({ src, alt = '', strength = 30, style, imgStyle, loading = 'lazy' }) {
+function ParallaxImage({ src, alt = '', strength = 30, style, imgStyle, loading = 'lazy', sizes = IMG_SIZES.half }) {
   const ref = useRef(null);
   const [offset, setOffset] = useState(0);
   useEffect(() => {
@@ -1413,7 +1431,7 @@ function ParallaxImage({ src, alt = '', strength = 30, style, imgStyle, loading 
   return (
     <div ref={ref} style={{ overflow: 'hidden', ...style }}>
       <img data-nq-id="p5l0b6fv"
-        src={src} alt={alt} loading={loading}
+        {...imgSet(src, sizes)} alt={alt} loading={loading}
         style={{
           width: '100%', height: '100%', objectFit: 'cover',
           ...imgStyle,
@@ -1534,7 +1552,7 @@ function Nav() {
           <a data-nq-id="omfeqszr" {...linkTo(go, 'home')} aria-label="株式会社ループ トップへ" style={{
             display: 'flex', alignItems: 'center', gap: isMobile ? 10 : 14, cursor: 'pointer',
           }}>
-            <img data-nq-id="2id1qlks" src="assets/logo-loop.png" alt="株式会社ループ" style={{
+            <img data-nq-id="2id1qlks" src="assets/logo-loop-s.webp" alt="株式会社ループ" style={{
               width: isMobile ? 48 : 60, height: 'auto', flex: '0 0 auto',
             }} />
             <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -1627,7 +1645,7 @@ function Nav() {
           marginBottom: 16, flex: '0 0 auto',
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <img data-nq-id="qwe7iw4j" src="assets/logo-loop.png" alt="株式会社ループ" style={{ width: 36, height: 'auto' }} />
+            <img data-nq-id="qwe7iw4j" src="assets/logo-loop-s.webp" alt="株式会社ループ" style={{ width: 36, height: 'auto' }} />
             <span data-nq-id="1jbh9c0l" style={{
               fontFamily: 'var(--font-serif)', fontSize: 18, fontWeight: 600, color: 'var(--ink)',
             }}>株式会社ループ</span>
@@ -1711,7 +1729,7 @@ function Footer() {
       }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 18 }}>
-            <img data-nq-id="gc7884c3" src="assets/logo-loop.png" alt="株式会社ループ" style={{ width: isMobile ? 52 : 62, height: 'auto' }} />
+            <img data-nq-id="gc7884c3" src="assets/logo-loop-s.webp" alt="株式会社ループ" style={{ width: isMobile ? 52 : 62, height: 'auto' }} />
             <div data-nq-id="adkvmpzx" style={{
               fontFamily: 'var(--font-serif)', fontSize: isMobile ? 24 : 28,
               fontWeight: 600, color: 'var(--ink)', letterSpacing: '0.02em',
@@ -2140,7 +2158,7 @@ function HomeHero() {
                   background: 'var(--bg-stone)',
                 }}>
                   {s.img ? (
-                    <img data-nq-id="wcxpbq2d" src={s.img} alt={s.jp} loading="lazy" style={{
+                    <img data-nq-id="wcxpbq2d" {...imgSet(s.img, (isMobile || i < 3) ? IMG_SIZES.third : IMG_SIZES.wide)} alt={s.jp} loading="lazy" style={{
                       width: '100%', height: '100%', objectFit: 'cover',
                       filter: 'saturate(0.94) brightness(1.02)',
                     }} />
@@ -2508,7 +2526,7 @@ function HomeRecruit() {
                   gridRow: rowSpan,
                   borderRadius: 4, overflow: 'hidden', background: 'var(--bg-stone)',
                 }}>
-                  <img data-nq-id="f1c14p07" src={img} alt={alt} loading="lazy" style={{
+                  <img data-nq-id="f1c14p07" {...imgSet(img, IMG_SIZES.tall)} alt={alt} loading="lazy" style={{
                     width: '100%', height: '100%', objectFit: 'cover',
                     filter: 'saturate(0.94) brightness(1.03)',
                   }} />
@@ -3635,7 +3653,7 @@ function PageHeader({ en, jp, title, italic, bg, bgAlt = '', sub }) {
               borderRadius: 4, overflow: 'hidden', background: 'var(--bg-stone)',
             }}>
               <ParallaxImage
-                src={bg} alt={bgAlt} strength={22} loading="eager"
+                src={bg} alt={bgAlt} strength={22} loading="eager" sizes={IMG_SIZES.hero}
                 style={{ width: '100%', height: '100%' }}
                 imgStyle={{ filter: 'saturate(0.94) brightness(1.02)' }}
               />

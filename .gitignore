@@ -3,3 +3,7 @@ Thumbs.db
 node_modules/
 dist/
 *.log
+# ビルド時に取得する元フォントと、切り出し結果の一時保存
+.font-cache/
+# 点検スクリプトが書き出すスクリーンショット
+after/

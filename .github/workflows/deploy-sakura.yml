@@ -33,6 +33,13 @@ jobs:
       - name: Install
         run: npm ci
 
+      # 元フォント（約45MB）を毎回取りに行かないよう保存しておく
+      - name: Cache fonts
+        uses: actions/cache@v4
+        with:
+          path: .font-cache
+          key: font-cache-${{ hashFiles('scripts/fonts.mjs') }}
+
       # 依頼がどのビルドに対して出されたかを記録するため（Nortiq Revise 9.3）
       - name: Embed commit SHA (nq-sha)
         run: node nq-sha.mjs

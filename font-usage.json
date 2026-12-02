@@ -1,0 +1,20 @@
+{
+  "note": "scripts/measure-font-usage.mjs で作成。ページに表示された文字を、フォント指定・太さ・スタイルごとに記録したもの",
+  "measured": "2026-12-02",
+  "usage": {
+    "Cormorant Garamond,Shippori Mincho,serif|400|italic": "BCGMSTacdeghilnoprstuy—",
+    "Cormorant Garamond,serif|400|normal": "04",
+    "JetBrains Mono,ui-monospace,SF Mono,Menlo,monospace|400|normal": ",-./0123456789ACDEIKLNOPQRSTUWY·—いつてに員建正物社",
+    "JetBrains Mono,ui-monospace,SF Mono,Menlo,monospace|600|normal": "012345678",
+    "JetBrains Mono,ui-monospace,SF Mono,Menlo,monospace|700|normal": "012345",
+    "Shippori Mincho,Noto Serif JP,serif|400|normal": "/02Lop→いかがっつてでなにのらりる上例修劣化壁外屋年期気漏生画発築繕計長雨：",
+    "Shippori Mincho,Noto Serif JP,serif|500|normal": "/235〜おごしせそたなのまらりをイクコサシットニプポマョリレン・ー万上主事他企住例修公兵内円号国地報場壁外大宅容屋川工庫建情採改料新施月某査案業模歯水淀無物現理用監相県着知科種積管築給繕装補見規調談配開防類館",
+    "Shippori Mincho,Noto Serif JP,serif|600|normal": "-0123456789Lop、。「」【】〜いうえおかがきくぐげこごさしすずせそただちっつづてでとなにねのはばびへべまみもらりるれろわをんアイォクコサシジスセゼットニビフプポマメョラリルレロワン・ー一万三上丘中主事二亜交人他令以企休会住供価保信修個倍値停働元全公共兵内円分切利創力動務募区原取口可号合吹品員商問営国在地城域基報場塚墨壁士外大奈委学宅守安実客宮容対小居屋川工市常幅年広庇庫建式張当役従得心応性情想所扱技拠持措提援支改新方施日明時月未本来東某柔校株格業概様模橿止正歯残水求江沢法波派浅浪淀満点物現球理産用田由町的盤目直相県着知確示社私科程種積窓立第等管築籍級経結給維総績繕置考者職能腕自良芸菅藤術装補西要見規訂託記設許評語説請豊貝資質起足路軟通速造道遣遵選配重野針録長開間関阪防阿集難項頑頼館香験高鯰",
+    "Shippori Mincho,serif|700|normal": "かがせつまりんジペー見",
+    "Zen Kaku Gothic New,Noto Sans JP,-apple-system,BlinkMacSystemFont,Segoe UI,system-ui,sans-serif|400|normal": "\",-./0123456789:;<=>@ACDEFGHIJKLMOPSTWX_abcdefghijklmnoprstuvwxyz©×–—→①⑦、。々「」〒〜あいうえおかがきぎくぐけげこごさしじすずせそただちっつづてでとどなにねのはばひびぶへべほまみむめもやよらりるれろわをんアィイウェエォオカキクケコゴサザシジスズセゼソタダチッツテトドナニハバパビピフブプベペボポマミムメモャュョラリルレロンヶ・ー㎡一万三上下不与中主久予事二亜交人今介仕他付代令以仮仲件任企伐休会伸住体何作使例供依価侵便保信修個倍倒値停備働優先免児入全公共兵具内円写出分切刈初判別利制削前割創力加劣努労効動務募勤化北区協単即原厳取受口可号各合吉同名向否含吹周命和品員商問善営器回困囲図固国圏園土在地城域培基堂報場塗塚境壁士変夏外多大天失奈好始委子字季学宅守安完官定宜宝実客宮害家容富寝審対寿専居届屋属層岡川州巡工市帯常幅平年庁広床底店府度庫廊建弊式弔引張当役待後徒従得御徹心必応急性情想意感慮慶憩成戦戸所扉手打扱技担拒拠括拶持指挨振捗掛採接措提換援揺損播支改放教数整敵料断新方施旅日明時普暇暮曜更書替最月有服望期木未末本材条来東板果枠染柔柳査栗校株根格案検業極概構様模樹機欠次歓止正歩歯殊残段民気水氷求沢治況法注活派浜浪淀済準溜滅滑漏災点無煙照熟熱物特状独現理環生産用田画畑番異発的皆監目直相省看県真着督知石硝確示社祝神私科移程種積窓立笑第等筋答策算管範築精級紫細組経絡給統絶継続維綺総緒線締縁縮績織繕置美考者耐職育能脅臣臨自舗般良若草藤蘇行術表装補製西要見規覧観訂計託記設許証評試話詳認誠調談請講識譲護谷豊貝負財責貴貸費貼賃資質起足路身車軟転軽辺込迅迎近追通速造連進遂運道遠遣適遵選避邁部郵都配重野金針鉄銀鋼録長門開間関阪防阿限除険階随隙際隣集難雨雪電震面音順須頑頼顔願類風養首馴駅騒験骨高麗（）／：",
+    "Zen Kaku Gothic New,Noto Sans JP,-apple-system,BlinkMacSystemFont,Segoe UI,system-ui,sans-serif|600|normal": "-./0123456789@ABCDEFGHIKLMNOPRSTUVWXY_abeijklnoprsu·のクシッニビマョリルン・上事住修働公共労動可号壁外学宅屋改施校業水派用番者自設許路車速道遣部防高（）：",
+    "Zen Kaku Gothic New,Noto Sans JP,-apple-system,BlinkMacSystemFont,Segoe UI,system-ui,sans-serif|700|normal": "&-0123456ABCDEFGHIJKLMNOPQRSTUVWY—※→①②③④⑤⑥⑦⑧、。「」いうえおきくけげごすせそたっつづてどなにのはへべまめらりるわをんイグシトバビフプポラリルロン・ー一与中事人他代仮企休会伴体作例保修働像全公共内利助労務募勤厚取可合名問営地坂城基報場塗塩大奈実宮容川工建引待応情所拠拶持挨掃採接揚敷料新方施日時暇有本査格案業概模次水求江沢法派清滑点無物現生用直相知社神福積立第築給維績繕考者荷藤行表装補要見規設許調談豊資路躯通遇道遣選金銀間阪防際集項（）",
+    "Zen Kaku Gothic New,Noto Sans JP,-apple-system,system-ui,sans-serif|400|normal": "、。あいおかがくごさしすただでのはまらりれジットプペー削動可性手探数移能覧除",
+    "Zen Kaku Gothic New,Noto Sans JP,-apple-system,system-ui,sans-serif|700|normal": "へるジットプペー戻"
+  }
+}
