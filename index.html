@@ -2428,7 +2428,7 @@ function HomeWorks() {
                 display: 'block', height: '100%', cursor: 'pointer',
               }}>
                 <div className="img-zoom" style={{ aspectRatio: '4/3', background: 'var(--bg-stone)' }}>
-                  <img data-nq-id="u549ik3x" src={w.img} alt={`${w.name} ${w.type}`} loading="lazy" style={{
+                  <img data-nq-id="u549ik3x" {...imgSet(w.img, IMG_SIZES.third)} alt={`${w.name} ${w.type}`} loading="lazy" style={{
                     width: '100%', height: '100%', objectFit: 'cover',
                     filter: 'saturate(0.94) brightness(1.02)',
                   }} />
@@ -3816,13 +3816,13 @@ function WorksPage() {
                           aspectRatio: '1/1', background: 'var(--bg-stone)',
                           borderRadius: 4, overflow: 'hidden', position: 'relative',
                         }}>
-                          <img src={w.img} alt="" aria-hidden="true" loading="lazy" style={{
+                          <img {...imgSet(w.img, IMG_SIZES.third)} alt="" aria-hidden="true" loading="lazy" style={{
                             position: 'absolute', inset: 0,
                             width: '100%', height: '100%', objectFit: 'cover',
                             filter: 'blur(18px) saturate(0.7) brightness(1.08)',
                             transform: 'scale(1.15)', opacity: 0.55,
                           }} />
-                          <img data-nq-id="3seu4c3j" src={w.img} alt={`${w.name} ${w.type}`} loading="lazy" style={{
+                          <img data-nq-id="3seu4c3j" {...imgSet(w.img, IMG_SIZES.third)} alt={`${w.name} ${w.type}`} loading="lazy" style={{
                             position: 'relative',
                             width: '100%', height: '100%', objectFit: 'contain',
                             filter: 'saturate(0.94) brightness(1.02)',

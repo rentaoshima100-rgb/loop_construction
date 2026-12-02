@@ -11,6 +11,10 @@
   python3 scripts/make-image-variants.py 元画像.jpg assets/biz/renovation-scaffold.webp [元画像2.jpg 出力2.webp ...]
 
 新しく大きい写真を追加するときは、このスクリプトで作ってから index.html で参照する。
+
+元の写真が小さい（幅 1000px 未満）ときは、先に2倍に拡大してから渡すと、スマホでの粗さが目立たなくなる。
+office-meeting・new-construction-formwork・pub-sumieoka-2 は、OpenCV の EDSR（細部を描き足さず、
+輪郭とブロックノイズを整える方式。顔立ちは変わらない）で2倍にし、画質82で保存した。
 （幅 1000px 以下の写真は小さい版を作らず、そのまま WebP にするだけで十分）
 """
 import sys
