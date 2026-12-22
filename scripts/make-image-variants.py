@@ -2,7 +2,7 @@
 """
 大きい写真から、画面の幅に合わせて出し分けるための小さい版を作る。
 
-  元画像（JPG）→ assets/〇〇.webp（最大1280px） / 〇〇-960.webp / 〇〇-640.webp
+  元画像（JPG）→ assets/〇〇.webp（最大1600px） / 〇〇-960.webp / 〇〇-640.webp
 
 ページ側は、ビルド時にこの3つを見つけて srcset（画面幅に応じた出し分け）を付ける。
 スマホでは 960px 版、パソコンでは表示サイズに合う版が読まれる。
@@ -21,9 +21,9 @@ import sys
 from pathlib import Path
 from PIL import Image, ImageOps
 
-QUALITY = 75   # 2倍に拡大して見比べても元画像との差がほぼ分からない値
+QUALITY = 78   # 2倍に拡大して見比べても元画像との差がほぼ分からない値
 WIDTHS = (640, 960)
-MAX = 1280
+MAX = 1600
 
 
 def save(im, w, dest):

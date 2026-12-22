@@ -48,7 +48,15 @@ const babelRe = /<script type="text\/babel"[^>]*>([\s\S]*?)<\/script>/;
 const m = src.match(babelRe);
 must(m, 'index.html に <script type="text/babel"> が見つかりません');
 // 画像などのパスを、どの階層のページからでも読めるよう / 始まりにする
-const jsx = m[1].replace(/(["'`])assets\//g, '$1/assets/');
+// 写真（webp）のURLには中身のハッシュを付ける（?v=…）。写真を差し替えたとき、見る人のブラウザに
+// 保存された古い写真が出続けるのを防ぐ（.htaccess で画像は1か月保存させているため）
+const versioned = (url) => {
+  const file = join(ROOT, url.replace(/^\//, ''));
+  must(existsSync(file), `写真が見つかりません: ${url}`);
+  return `${url}?v=${createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 8)}`;
+};
+const jsx = m[1].replace(/(["'`])assets\//g, '$1/assets/')
+  .replace(/(["'`])(\/assets\/[\w\/.-]+\.webp)\1/g, (_, q, u) => q + versioned(u) + q);
 const app = await transform(jsx, {
   loader: 'jsx', jsx: 'transform', jsxFactory: 'React.createElement', jsxFragment: 'React.Fragment',
   format: 'iife', minify: true, target: ['es2019'], legalComments: 'none', charset: 'utf8',
@@ -109,7 +117,7 @@ const imgVariants = {};
     if (!m) continue;
     const baseFile = `${m[1]}.webp`, mid = `${m[1]}-960.webp`;
     if (!existsSync(baseFile) || !existsSync(mid)) continue;
-    const url = (f) => '/' + f.slice(DIST.length + 1).split('\\').join('/');
+    const url = (f) => versioned('/' + f.slice(DIST.length + 1).split('\\').join('/'));
     imgVariants[url(baseFile)] = `${url(file)} 640w, ${url(mid)} 960w, ${url(baseFile)} ${webpWidth(baseFile)}w`;
   }
 }
@@ -118,6 +126,7 @@ const HERO_SIZES = '(max-width: 1040px) 66vw, 45vw';
 
 // ── 4. ページごとのHTMLを作る ────────────────────────────────────────
 const pages = cfg.pages;
+for (const p of Object.values(pages)) if (p.preloadImage) p.preloadImage = versioned(p.preloadImage);
 const urlOf = (key) => origin + pages[key].path;
 const clientPages = Object.fromEntries(Object.entries(pages).map(([k, p]) => [k, {
   title: p.title, description: p.description, url: urlOf(k),
