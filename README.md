@@ -70,13 +70,13 @@ npm run preview  # http://127.0.0.1:8778/
 ## 自動反映のしくみ
 
 1. main に push すると、GitHub Actions がビルドして、公開用ファイルを `sakura-live` ブランチに置く（1〜2分）
-2. さくらのサーバーが毎時17分に `sakura-live` を見に行き、新しい版があれば検査してから `www` に反映する（CRON で `server/pull.sh` を実行）
+2. さくらのサーバーが毎時6分に `sakura-live` を見に行き、新しい版があれば検査してから `www` に反映する（CRON で `server/pull.sh` を実行）
 
 push から公開まで最大1時間ほど。さくらの CRON は1時間に1回までのため、これより短くはできない。
 急ぐときは `npm run build` の `dist/` を zip にして、さくらのファイルマネージャーで上げて解凍する。
 
 - 今どの版が公開されているか: https://kabuloop.sakura.ne.jp/version.txt （1行目が main のコミット番号）
-- 記録: サーバーの `/home/kabuloop/deploy/log.txt`
+- 記録: サーバーの `/home/kabuloop/deploy/log.txt`。実行時のエラーは `www/_deploy/cron.txt`（外からは見えない）
 - 止めるとき: さくらのコントロールパネル → スクリプト設定 → CRON設定 で停止する
 - `server/pull.sh` を直したときは、ファイルマネージャーで `www/_deploy/pull.sh` を上書きする（自動では更新されない）
 - GitHub からの FTP・SSH は使わない。さくらの国外IPアドレスフィルターが有効で、海外にある GitHub からの接続は拒否されるため

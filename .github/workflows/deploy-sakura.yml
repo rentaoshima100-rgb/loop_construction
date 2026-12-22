@@ -1,7 +1,7 @@
 name: Deploy to Sakura (kabuloop.sakura.ne.jp)
 
 # main に push すると、公開用ファイルをビルドして sakura-live ブランチに置く。
-# さくらのサーバーが1時間ごと（毎時17分）に sakura-live を見に行き、新しい版があれば自分で取り込む（server/pull.sh）。
+# さくらのサーバーが1時間ごと（毎時6分）に sakura-live を見に行き、新しい版があれば自分で取り込む（server/pull.sh）。
 #
 # GitHub からさくらへ送り込まない理由:
 #   さくらの「国外IPアドレスフィルター」が有効で、海外にある GitHub のサーバーからの FTP・SSH は拒否されるため。
