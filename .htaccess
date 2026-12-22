@@ -6,6 +6,9 @@ RewriteEngine On
 # ── 旧HPの保管フォルダ（さくらのファイルマネージャーは www の外に置けないため）は、外から見えないようにする ──
 RewriteRule ^_old_site_2017(/|$) - [F,L]
 
+# ── 自動反映スクリプトの置き場も、外から見えないようにする ──
+RewriteRule ^_deploy(/|$) - [F,L]
+
 # ── http でのアクセスを https へ転送 ─────────────────────────
 RewriteCond %{HTTPS} off
 RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]

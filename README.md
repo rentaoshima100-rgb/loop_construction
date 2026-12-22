@@ -12,13 +12,14 @@
 | `.htaccess` | https 転送、旧HPからの転送、キャッシュ・圧縮の設定 |
 | `404.html` | 存在しないページ用 |
 | `assets/` | 画像 |
-| `.github/workflows/deploy-sakura.yml` | main に push すると、ビルドしてさくらへ自動反映 |
+| `.github/workflows/deploy-sakura.yml` | main に push すると、ビルドして公開用ブランチ（sakura-live）に置く |
+| `server/pull.sh` | さくら側で1時間ごとに動き、新しい版を取り込むスクリプト |
 
 ## 修正の流れ
 
 1. `index.html` を修正する
 2. 手元で確認する（下の「手元での確認」）
-3. main に push する → GitHub Actions がビルドして、さくらの `www` に反映する
+3. main に push する → 1時間以内に、さくらの `www` へ自動で反映される
 
 ## 手元での確認
 
@@ -66,12 +67,16 @@ npm run preview  # http://127.0.0.1:8778/
 - `gaMeasurementId`: GA4 の測定ID（`G-XXXXXXXXXX`）
 - `googleSiteVerification`: Search Console の所有権確認（HTMLタグ方式）の `content` の値
 
-## 自動反映に必要な設定（初回だけ）
+## 自動反映のしくみ
 
-GitHub の Settings → Secrets and variables → Actions に登録する。
+1. main に push すると、GitHub Actions がビルドして、公開用ファイルを `sakura-live` ブランチに置く（1〜2分）
+2. さくらのサーバーが毎時17分に `sakura-live` を見に行き、新しい版があれば検査してから `www` に反映する（CRON で `server/pull.sh` を実行）
 
-- `FTP_SERVER`: `kabuloop.sakura.ne.jp`
-- `FTP_USERNAME`: `kabuloop`
-- `FTP_PASSWORD`: さくらのサーバパスワード（会員メニューのパスワードとは別）
+push から公開まで最大1時間ほど。さくらの CRON は1時間に1回までのため、これより短くはできない。
+急ぐときは `npm run build` の `dist/` を zip にして、さくらのファイルマネージャーで上げて解凍する。
 
-`FTP_PASSWORD` が未登録の間は、ビルドだけ行い、さくらへの反映はスキップする。
+- 今どの版が公開されているか: https://kabuloop.sakura.ne.jp/version.txt （1行目が main のコミット番号）
+- 記録: サーバーの `/home/kabuloop/deploy/log.txt`
+- 止めるとき: さくらのコントロールパネル → スクリプト設定 → CRON設定 で停止する
+- `server/pull.sh` を直したときは、ファイルマネージャーで `www/_deploy/pull.sh` を上書きする（自動では更新されない）
+- GitHub からの FTP・SSH は使わない。さくらの国外IPアドレスフィルターが有効で、海外にある GitHub からの接続は拒否されるため

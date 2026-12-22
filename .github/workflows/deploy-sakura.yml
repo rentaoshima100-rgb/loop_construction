@@ -1,25 +1,27 @@
 name: Deploy to Sakura (kabuloop.sakura.ne.jp)
 
-# main に push すると、公開用ファイルをビルドして、さくらのレンタルサーバ（www フォルダ）へ自動で反映する。
-# 必要な Secrets（GitHub の Settings → Secrets and variables → Actions）:
-#   FTP_SERVER   : kabuloop.sakura.ne.jp
-#   FTP_USERNAME : kabuloop
-#   FTP_PASSWORD : さくらのサーバパスワード（会員メニューのパスワードとは別）
+# main に push すると、公開用ファイルをビルドして sakura-live ブランチに置く。
+# さくらのサーバーが1時間ごと（毎時17分）に sakura-live を見に行き、新しい版があれば自分で取り込む（server/pull.sh）。
+#
+# GitHub からさくらへ送り込まない理由:
+#   さくらの「国外IPアドレスフィルター」が有効で、海外にある GitHub のサーバーからの FTP・SSH は拒否されるため。
+#   この方式なら、フィルターは有効のまま、サーバーのパスワードを GitHub に登録する必要もない。
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 concurrency:
   group: deploy-sakura
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    env:
-      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -47,17 +49,15 @@ jobs:
       - name: Build (dist/)
         run: npm run build
 
-      - name: Check secrets
-        if: env.FTP_PASSWORD == ''
-        run: echo "::warning::FTP_PASSWORD が未登録のため、さくらへの反映をスキップしました（ビルドのみ実行）。"
-
-      - name: Upload to Sakura via FTPS
-        if: env.FTP_PASSWORD != ''
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          local-dir: dist/
-          server-dir: www/
+      # version.txt は「今どの版が公開されているか」の確認用（https://kabuloop.sakura.ne.jp/version.txt）
+      - name: Publish to sakura-live
+        working-directory: dist
+        run: |
+          printf '%s\n%s\n' "${GITHUB_SHA::7}" "$(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M')" > version.txt
+          find . -type f ! -name MANIFEST | LC_ALL=C sort | xargs cksum > MANIFEST
+          git init -q -b sakura-live
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -f
+          git commit -q -m "公開用ビルド ${GITHUB_SHA::7}"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" sakura-live
